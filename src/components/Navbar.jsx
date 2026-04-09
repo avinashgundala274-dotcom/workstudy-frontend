@@ -2,21 +2,13 @@ import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-primary px-4">
-      <Link className="navbar-brand" to="/">WorkStudy Portal</Link>
+    <nav className="navbar navbar-expand-lg navbar-dark bg-primary px-3">
+      <span className="navbar-brand">WorkStudy Portal</span>
 
-      <div className="collapse navbar-collapse">
-        <ul className="navbar-nav ms-auto">
-          <li className="nav-item">
-            <Link className="nav-link" to="/student">Student</Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to="/admin">Admin</Link>
-          </li>
-          <li className="nav-item">
-            <Link className="nav-link" to="/jobs">Jobs</Link>
-          </li>
-        </ul>
+      <div className="ms-auto">
+        <Link className="btn btn-light me-2" to="/student">Student</Link>
+        <Link className="btn btn-light me-2" to="/admin">Admin</Link>
+        <Link className="btn btn-light" to="/jobs">Jobs</Link>
       </div>
     </nav>
   );

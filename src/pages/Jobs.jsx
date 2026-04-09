@@ -1,11 +1,15 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 function Jobs() {
+  const [jobs, setJobs] = useState([]);
 
-  const jobs = [
-    { id: 1, title: "Library Assistant", hours: "10 hrs/week" },
-    { id: 2, title: "Lab Assistant", hours: "8 hrs/week" }
-  ];
+  useEffect(() => {
+    fetch("http://localhost:8082/jobs")   // ⚠️ your backend port
+      .then(res => res.json())
+      .then(data => setJobs(data))
+      .catch(err => console.log(err));
+  }, []);
 
   return (
     <div className="container mt-4">
@@ -17,9 +21,15 @@ function Jobs() {
             <div className="card p-3 shadow mb-3">
               <h5>{job.title}</h5>
               <p>{job.hours}</p>
-              <Link className="btn btn-success" to="/apply">
+
+              <Link
+                className="btn btn-success"
+                to="/apply"
+                state={{ jobTitle: job.title }}
+              >
                 Apply
               </Link>
+
             </div>
           </div>
         ))}

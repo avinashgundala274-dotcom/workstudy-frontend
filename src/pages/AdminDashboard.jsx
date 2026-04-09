@@ -1,82 +1,112 @@
-function StudentDashboard() {
+import { useEffect, useState } from "react";
+
+function AdminDashboard() {
+  const [applications, setApplications] = useState([]);
+  const [title, setTitle] = useState("");
+  const [hours, setHours] = useState("");
+
+  useEffect(() => {
+    fetch("http://localhost:8082/applications")
+      .then(res => res.json())
+      .then(data => setApplications(data));
+  }, []);
+
+  // ✅ ADD JOB
+  const addJob = () => {
+    fetch("http://localhost:8082/jobs", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ title, hours }),
+    })
+      .then(() => {
+        alert("Job Added!");
+        setTitle("");
+        setHours("");
+      });
+  };
+
+  // ✅ UPDATE STATUS
+  const updateStatus = (id, status) => {
+    fetch(`http://localhost:8082/applications/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ status }),
+    })
+      .then(() => {
+        alert("Updated!");
+        window.location.reload();
+      });
+  };
+
   return (
     <div className="container mt-4">
-      
-      <h2 className="mb-4">Student Dashboard</h2>
+      <h2>Admin Dashboard</h2>
 
-      {/* Summary Cards Section */}
-      <div className="row">
-        
-        <div className="col-md-4 mb-3">
-          <div className="card p-3 shadow text-center">
-            <h5>Total Work Hours</h5>
-            <h3 className="text-primary">25 hrs</h3>
-          </div>
-        </div>
+      {/* 🔥 ADD JOB FORM */}
+      <div className="card p-3 mb-4">
+        <h5>Add Job</h5>
 
-        <div className="col-md-4 mb-3">
-          <div className="card p-3 shadow text-center">
-            <h5>Applied Jobs</h5>
-            <h3 className="text-success">2</h3>
-          </div>
-        </div>
+        <input
+          className="form-control mb-2"
+          placeholder="Job Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
 
-        <div className="col-md-4 mb-3">
-          <div className="card p-3 shadow text-center">
-            <h5>Approved Jobs</h5>
-            <h3 className="text-warning">1</h3>
-          </div>
-        </div>
+        <input
+          className="form-control mb-2"
+          placeholder="Hours (e.g. 10 hrs/week)"
+          value={hours}
+          onChange={(e) => setHours(e.target.value)}
+        />
 
+        <button className="btn btn-primary" onClick={addJob}>
+          Add Job
+        </button>
       </div>
 
-      {/* Work Hours Log Section */}
-      <div className="mt-5">
-        <h4 className="mb-3">Work Hours Log</h4>
+      {/* 🔥 APPLICATION TABLE */}
+      <table className="table">
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Job</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
 
-        <table className="table table-bordered table-striped shadow">
-          <thead className="table-primary">
-            <tr>
-              <th>Date</th>
-              <th>Job Role</th>
-              <th>Hours Worked</th>
-            </tr>
-          </thead>
+        <tbody>
+          {applications.map((app) => (
+            <tr key={app.id}>
+              <td>{app.studentName}</td>
+              <td>{app.jobTitle}</td>
+              <td>{app.status}</td>
+              <td>
+                <button
+                  className="btn btn-success btn-sm m-1"
+                  onClick={() => updateStatus(app.id, "Approved")}
+                >
+                  Approve
+                </button>
 
-          <tbody>
-            <tr>
-              <td>Feb 20, 2026</td>
-              <td>Library Assistant</td>
-              <td>4 hrs</td>
+                <button
+                  className="btn btn-danger btn-sm m-1"
+                  onClick={() => updateStatus(app.id, "Rejected")}
+                >
+                  Reject
+                </button>
+              </td>
             </tr>
-            <tr>
-              <td>Feb 21, 2026</td>
-              <td>Library Assistant</td>
-              <td>3 hrs</td>
-            </tr>
-            <tr>
-              <td>Feb 22, 2026</td>
-              <td>Lab Assistant</td>
-              <td>5 hrs</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* Feedback Section */}
-      <div className="mt-5">
-        <h4 className="mb-3">Performance Feedback</h4>
-        <div className="card p-3 shadow">
-          <p>
-             <strong>Supervisor Feedback:</strong><br />
-            Excellent punctuality and good communication skills.
-            Keep up the consistent performance.
-          </p>
-        </div>
-      </div>
-
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
-export default StudentDashboard;
+export default AdminDashboard;
